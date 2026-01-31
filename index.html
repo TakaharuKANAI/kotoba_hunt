@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>環世界の一問一答</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 60px 40px;
+            margin-bottom: 30px;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .timer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 100%;
+            transform-origin: left;
+            transition: transform 0.1s linear;
+        }
+
+        .timer-display {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 1.5rem;
+            color: rgba(255,255,255,0.6);
+            font-weight: 300;
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 2rem;
+            line-height: 1.6;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .btn-pause {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.4);
+        }
+
+        .btn-pause:hover {
+            background: rgba(255, 193, 7, 0.3);
+        }
+
+        .btn-pause.paused {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.4);
+        }
+
+        .progress {
+            margin-top: 30px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .history {
+            margin-top: 40px;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .history.show {
+            display: block;
+        }
+
+        .history h3 {
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .history-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .toggle-history {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .toggle-history:hover {
+            color: rgba(255,255,255,0.8);
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            .card {
+                padding: 40px 25px;
+                min-height: 220px;
+            }
+
+            .question {
+                font-size: 1.5rem;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 0.9rem;
+            }
+
+            .timer-display {
+                font-size: 1.2rem;
+                top: 15px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 環世界の一問一答</h1>
+
+        <div class="card">
+            <div class="timer-display" id="timerDisplay">15</div>
+            <div class="timer-bar" id="timerBar"></div>
+            <div class="question-number" id="questionNumber"></div>
+            <div class="question fade-in" id="question">ボタンを押して質問を表示</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="nextQuestion()">🎲 次の質問</button>
+            <button class="btn btn-pause" id="pauseBtn" onclick="togglePause()">⏸ 一時停止</button>
+            <button class="btn btn-secondary" onclick="resetHistory()">🔄 リセット</button>
+        </div>
+
+        <div class="progress" id="progress"></div>
+
+        <div class="toggle-history" onclick="toggleHistory()">履歴を表示/非表示</div>
+
+        <div class="history" id="history">
+            <h3>📝 これまでの質問</h3>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            "すきなたべもの",
+            "きらいなたべもの",
+            "やってみたいこと",
+            "こわいもの",
+            "気になるニュース",
+            "こだわっているもの",
+            "たいせつにしているもの",
+            "いまほしいもの",
+            "毎日やっていること",
+            "できるようになりたいこと",
+            "めんどうくさいこと",
+            "あったらいいなと思うもの",
+            "この世からなくしたいもの",
+            "しんぱいなこと",
+            "見てみたいもの"
+        ];
+
+        const TIMER_DURATION = 15;
+        let askedQuestions = [];
+        let questionCount = 0;
+        let timer = null;
+        let timeLeft = TIMER_DURATION;
+        let isPaused = false;
+        let isFinished = false;
+        let audioContext = null;
+
+        // ベル音を鳴らす関数
+        function playBell() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            const frequencies = [830, 1046, 1318];
+            
+            frequencies.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = freq;
+                oscillator.type = 'sine';
+                
+                const startTime = audioContext.currentTime + index * 0.05;
+                const endTime = startTime + 0.3;
+                
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, endTime);
+                
+                oscillator.start(startTime);
+                oscillator.stop(endTime);
+            });
+        }
+
+        function getRandomQuestion() {
+            const available = questions.filter(q => !askedQuestions.includes(q));
+
+            if (available.length === 0) {
+                return null;
+            }
+
+            const randomIndex = Math.floor(Math.random() * available.length);
+            return available[randomIndex];
+        }
+
+        function startTimer() {
+            stopTimer();
+            timeLeft = TIMER_DURATION;
+            updateTimerDisplay();
+            
+            timer = setInterval(() => {
+                if (!isPaused) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    
+                    if (timeLeft <= 0) {
+                        playBell();
+                        nextQuestion();
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timerDisplay').textContent = timeLeft;
+            const progress = timeLeft / TIMER_DURATION;
+            document.getElementById('timerBar').style.transform = `scaleX(${progress})`;
+        }
+
+        function togglePause() {
+            if (isFinished) return;
+            
+            isPaused = !isPaused;
+            const btn = document.getElementById('pauseBtn');
+            
+            if (isPaused) {
+                btn.textContent = '▶ 再開';
+                btn.classList.add('paused');
+            } else {
+                btn.textContent = '⏸ 一時停止';
+                btn.classList.remove('paused');
+            }
+        }
+
+        function nextQuestion() {
+            const question = getRandomQuestion();
+            
+            if (!question) {
+                isFinished = true;
+                stopTimer();
+                document.getElementById('question').innerHTML = '全ての質問を終了しました！<br>リセットして最初からどうぞ 🎉';
+                document.getElementById('questionNumber').textContent = '';
+                document.getElementById('timerDisplay').textContent = '✓';
+                document.getElementById('timerBar').style.transform = 'scaleX(0)';
+                return;
+            }
+
+            questionCount++;
+            askedQuestions.push(question);
+
+            const questionEl = document.getElementById('question');
+            const numberEl = document.getElementById('questionNumber');
+
+            questionEl.classList.remove('fade-in');
+            void questionEl.offsetWidth;
+            questionEl.classList.add('fade-in');
+
+            numberEl.textContent = `Q.${questionCount}`;
+            questionEl.textContent = question;
+
+            updateProgress();
+            updateHistory();
+            startTimer();
+        }
+
+        function updateProgress() {
+            const total = questions.length;
+            const remaining = total - askedQuestions.length;
+            document.getElementById('progress').textContent = 
+                `${askedQuestions.length} / ${total} 問完了（残り ${remaining} 問）`;
+        }
+
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            askedQuestions.slice().reverse().forEach((q, index) => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.textContent = `${askedQuestions.length - index}. ${q}`;
+                historyList.appendChild(item);
+            });
+        }
+
+        function resetHistory() {
+            stopTimer();
+            askedQuestions = [];
+            questionCount = 0;
+            isPaused = false;
+            isFinished = false;
+            document.getElementById('question').textContent = 'ボタンを押して質問を表示';
+            document.getElementById('questionNumber').textContent = '';
+            document.getElementById('progress').textContent = '';
+            document.getElementById('historyList').innerHTML = '';
+            document.getElementById('timerDisplay').textContent = '15';
+            document.getElementById('timerBar').style.transform = 'scaleX(1)';
+            document.getElementById('pauseBtn').textContent = '⏸ 一時停止';
+            document.getElementById('pauseBtn').classList.remove('paused');
+        }
+
+        function toggleHistory() {
+            const history = document.getElementById('history');
+            history.classList.toggle('show');
+        }
+
+        // 最初のクリックでAudioContextを有効化
+        document.addEventListener('click', () => {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
